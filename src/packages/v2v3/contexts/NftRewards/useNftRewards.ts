@@ -10,7 +10,7 @@ import {
 import { DEFAULT_NFT_MAX_SUPPLY } from 'packages/v2v3/constants/nftRewards'
 import { withHttps } from 'utils/externalLink'
 import { formatWad } from 'utils/format/formatNumber'
-import { cidFromUrl, decodeEncodedIpfsUri, ipfsGatewayUrl } from 'utils/ipfs'
+import { decodeEncodedIpfsUri, ipfsGatewayUrl, ipfsUriToGatewayUrl } from 'utils/ipfs'
 
 async function fetchRewardTierMetadata({
   tier,
@@ -29,13 +29,6 @@ async function fetchRewardTierMetadata({
     ? DEFAULT_NFT_MAX_SUPPLY
     : tier.initialQuantity.toNumber()
 
-  // Some projects have image links hard-coded to the old IPFS gateway.
-  const pinataRegex = /^(https?:\/\/jbx\.mypinata\.cloud)/
-  if (tierMetadata?.image && pinataRegex.test(tierMetadata.image)) {
-    const imageUrlCid = cidFromUrl(tierMetadata.image)
-    tierMetadata.image = ipfsGatewayUrl(imageUrlCid)
-  }
-
   const rawContributionFloor =
     (tier as JB_721_TIER_V3_2).price ?? (tier as JB721TierV3).contributionFloor
 
@@ -47,7 +40,7 @@ async function fetchRewardTierMetadata({
     contributionFloor: parseFloat(formatWad(rawContributionFloor) ?? '0'),
     maxSupply,
     remainingSupply: tier.remainingQuantity?.toNumber() ?? maxSupply,
-    fileUrl: tierMetadata.image,
+    fileUrl: ipfsUriToGatewayUrl(tierMetadata.image ?? ''),
     beneficiary: tier.reservedTokenBeneficiary,
     reservedRate: tier.reservedRate.toNumber(),
     votingWeight: tier.votingUnits.toString(),

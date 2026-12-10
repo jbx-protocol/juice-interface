@@ -14,7 +14,7 @@ export const ipfsGatewayUrl = (
   cid: string | undefined,
   hostname: string = OPEN_IPFS_GATEWAY_HOSTNAME,
 ): string => {
-  return `https://${hostname}/ipfs/${cid}`
+  return cid ? `https://${hostname}/ipfs/${cid}` : ''
 }
 
 /**
@@ -87,43 +87,18 @@ export const cidFromUrl = (url: string) => url.split('/').pop()
 export const cidFromIpfsUri = (ipfsUri: string) =>
   ipfsUri.match(IPFS_URL_REGEX)?.[1]
 
-/**
- * Returns a native IPFS link (`ipfs://`) as an https link on a read gateway.
- */
-export function ipfsUriToGatewayUrl(ipfsUri: string): string {
-  if (!isIpfsUri(ipfsUri)) return ipfsUri
+// Preserve the full path after the CID when an image lives in an IPFS directory.
+const RETIRED_PINATA_PREFIX = /^https?:\/\/jbx\.mypinata\.cloud\/ipfs\//i
 
-  const cid = cidFromIpfsUri(ipfsUri)
-  return cid && isIpfsCID(cid) ? ethSucksGatewayUrl(cid) : ipfsGatewayUrl(cid)
+export function ipfsUriToGatewayUrl(uri: string): string {
+  if (isIpfsUri(uri)) return ipfsGatewayUrl(cidFromIpfsUri(uri))
+  if (RETIRED_PINATA_PREFIX.test(uri)) {
+    return ipfsGatewayUrl(uri.replace(RETIRED_PINATA_PREFIX, ''))
+  }
+  return uri
 }
 
-/**
- * Convert an `ipfs://` url, or one pointing at the retired dedicated gateway, to
- * the current read gateway.
- */
-export function pinataToGatewayUrl(url: string) {
-  let cid: string | undefined
-
-  if (url.startsWith('https://jbx.mypinata.cloud')) {
-    cid = cidFromUrl(url)
-  } else if (url.startsWith('ipfs://')) {
-    cid = cidFromIpfsUri(url)
-  } else {
-    return url
-  }
-
-  if (cid && isIpfsCID(cid)) {
-    return ethSucksGatewayUrl(cid)
-  }
-
-  if (url.startsWith('https://jbx.mypinata.cloud')) {
-    return ipfsGatewayUrl(cidFromUrl(url))
-  } else if (url.startsWith('ipfs://')) {
-    return ipfsUriToGatewayUrl(url)
-  }
-
-  return url
-}
+export const pinataToGatewayUrl = ipfsUriToGatewayUrl
 
 /**
  * Return a hex-encoded CID to store on-chain.

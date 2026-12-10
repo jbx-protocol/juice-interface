@@ -3,6 +3,7 @@ import {
   decodeEncodedIpfsUri,
   encodeIpfsUri,
   ethSucksGatewayUrl,
+  ipfsGatewayUrl,
   ipfsUriToGatewayUrl,
   pinataToGatewayUrl,
 } from '../ipfs'
@@ -18,14 +19,29 @@ describe('ipfs gateway urls', () => {
     expect(ethSucksGatewayUrl(CID)).not.toContain('/ipfs/')
   })
 
-  it('routes ipfs:// uris there', () => {
-    expect(ipfsUriToGatewayUrl(`ipfs://${CID}`)).toBe(ethSucksGatewayUrl(CID))
+  it.each([
+    `ipfs://${CID}/dir/logo.png`,
+    `https://jbx.mypinata.cloud/ipfs/${CID}/dir/logo.png`,
+  ])('routes the complete IPFS path to the configured gateway (%s)', uri => {
+    expect(ipfsUriToGatewayUrl(uri)).toBe(ipfsGatewayUrl(`${CID}/dir/logo.png`))
   })
 
-  it('rewrites urls on the retired dedicated gateway', () => {
-    expect(pinataToGatewayUrl(`https://jbx.mypinata.cloud/ipfs/${CID}`)).toBe(
-      ethSucksGatewayUrl(CID),
-    )
+  it('canonicalizes a configured gateway with a trailing DNS dot', () => {
+    const original = process.env.NEXT_PUBLIC_INFURA_IPFS_HOSTNAME
+    try {
+      process.env.NEXT_PUBLIC_INFURA_IPFS_HOSTNAME = 'gateway.pinata.cloud.'
+      jest.isolateModules(() => {
+        const { IPFS_GATEWAY_HOSTNAMES } = jest.requireActual('constants/ipfs')
+        expect(IPFS_GATEWAY_HOSTNAMES).toEqual(['gateway.pinata.cloud', 'ipfs.io'])
+      })
+    } finally {
+      if (original === undefined) delete process.env.NEXT_PUBLIC_INFURA_IPFS_HOSTNAME
+      else process.env.NEXT_PUBLIC_INFURA_IPFS_HOSTNAME = original
+    }
+  })
+
+  it('handles an empty IPFS URI', () => {
+    expect(ipfsUriToGatewayUrl('ipfs://')).toBe('')
   })
 
   it('leaves other urls alone', () => {

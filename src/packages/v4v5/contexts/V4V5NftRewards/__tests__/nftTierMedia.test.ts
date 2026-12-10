@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { ethSucksGatewayUrl, pinataGatewayUrl } from 'utils/ipfs'
+import { ethSucksGatewayUrl, ipfsGatewayUrl, pinataGatewayUrl } from 'utils/ipfs'
 
 import { fetchTierMetadata, liveMediaUrl } from '../tierMedia'
 
@@ -49,7 +49,7 @@ describe('NFT tier media', () => {
     `https://cid.v2ex.pro/ipfs/${CID}`,
     `https://ipfs.banny.eth.sucks/ipfs/${CID}`,
   ])('re-points media stored on a retired gateway (%s)', image => {
-    expect(liveMediaUrl(image)).toBe(ethSucksGatewayUrl(CID))
+    expect(liveMediaUrl(image)).toBe(ipfsGatewayUrl(CID))
   })
 
   it('leaves media on a live host alone', () => {

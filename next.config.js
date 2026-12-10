@@ -2,6 +2,7 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')
 const linguiConfig = require('./lingui.config')
 
 const webpack = require('webpack')
+const { IPFS_GATEWAY_HOSTNAMES } = require('./src/constants/ipfsGateways')
 
 const removeImports = require('next-remove-imports')({
   test: /node_modules([\s\S]*?)\.(tsx|ts|js|mjs|jsx)$/,
@@ -40,10 +41,7 @@ const V2EX_URLS = [
 // The gateways reads fall back to (see IPFS_GATEWAY_HOSTNAMES). They belong in
 // every fetch directive that can carry IPFS content, media included — a gateway
 // the app now reads from but CSP does not list is a blocked request.
-const IPFS_GATEWAY_URLS = [
-  'https://gateway.pinata.cloud',
-  'https://ipfs.io',
-]
+const IPFS_GATEWAY_URLS = IPFS_GATEWAY_HOSTNAMES.map(host => `https://${host}`)
 
 const SCRIPT_SRC = [
   'https://juicebox.money', // Trusted host
@@ -77,9 +75,8 @@ const IMG_SRC = [
   ...ETH_SUCKS_URLS,
   ...V2EX_URLS,
   'https://jbx.mypinata.cloud',
-  'https://gateway.pinata.cloud',
+  ...IPFS_GATEWAY_URLS,
   'https://cdn.stamp.fyi',
-  'https://ipfs.io',
   'https://cdn.discordapp.com',
   'https://cdn.usefathom.com',
   '*.walletconnect.com',
@@ -97,6 +94,7 @@ const CONNECT_SRC = [
   ...INFURA_IPFS_URLS,
   ...ETH_SUCKS_URLS,
   ...V2EX_URLS,
+  ...IPFS_GATEWAY_URLS,
   'https://api.pinata.cloud',
   'https://jbx.mypinata.cloud',
   'https://api.studio.thegraph.com',
@@ -130,7 +128,6 @@ const CONNECT_SRC = [
   'https://*.sentry.io', // Sentry error tracking
   'https://*.ingest.sentry.io', // Sentry error tracking for Para
   'https://*.ingest.us.sentry.io', // Sentry US region
-  'https://ipfs.io',
 ]
 
 const FRAME_ANCESTORS = [
@@ -366,18 +363,12 @@ const nextConfig = removeImports({
         port: '',
         pathname: '/avatar/**',
       },
-      {
+      ...IPFS_GATEWAY_HOSTNAMES.map(hostname => ({
         protocol: 'https',
-        hostname: process.env.NEXT_PUBLIC_INFURA_IPFS_HOSTNAME || 'ipfs.io',
+        hostname,
         port: '',
         pathname: '/ipfs/**',
-      },
-      {
-        protocol: 'https',
-        hostname: 'ipfs.io',
-        port: '',
-        pathname: '/ipfs/**',
-      },
+      })),
       {
         protocol: 'https',
         hostname: 'ipfs.banny.eth.sucks',

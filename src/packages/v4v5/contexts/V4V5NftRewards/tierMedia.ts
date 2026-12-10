@@ -1,9 +1,9 @@
 import axios from 'axios'
 import { IPFSNftRewardTier } from 'models/nftRewards'
 import {
-  cidFromUrl,
   ethSucksGatewayUrl,
   ipfsGatewayUrl,
+  ipfsUriToGatewayUrl,
   pinataGatewayUrl,
 } from 'utils/ipfs'
 
@@ -19,7 +19,7 @@ const TIER_GATEWAY_URLS = [ethSucksGatewayUrl, ipfsGatewayUrl, pinataGatewayUrl]
 
 /** Legacy hosts baked into old tier metadata, whose CIDs we re-point at a live gateway. */
 const RETIRED_MEDIA_HOSTS =
-  /^https?:\/\/(jbx\.mypinata\.cloud|jbm\.infura-ipfs\.io|cid\.v2ex\.pro|ipfs\.banny\.eth\.sucks|ipfs\.io)\//
+  /^https?:\/\/(jbx\.mypinata\.cloud|jbm\.infura-ipfs\.io|cid\.v2ex\.pro|ipfs\.banny\.eth\.sucks|ipfs\.io)\/ipfs\//i
 
 export async function fetchTierMetadata(tierCid: string): Promise<IPFSNftRewardTier> {
   let lastError: unknown
@@ -38,8 +38,6 @@ export async function fetchTierMetadata(tierCid: string): Promise<IPFSNftRewardT
 
 /** Re-point media stored on a gateway that has stopped serving. */
 export function liveMediaUrl(image: string): string {
-  if (!RETIRED_MEDIA_HOSTS.test(image)) return image
-  const cid = cidFromUrl(image)
-  return cid ? ethSucksGatewayUrl(cid) : image
+  return ipfsUriToGatewayUrl(image.replace(RETIRED_MEDIA_HOSTS, 'ipfs://'))
 }
 

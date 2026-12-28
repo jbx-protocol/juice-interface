@@ -35,8 +35,11 @@ describe('ipfs gateway urls', () => {
         expect(IPFS_GATEWAY_HOSTNAMES).toEqual(['gateway.pinata.cloud', 'ipfs.io'])
       })
     } finally {
-      if (original === undefined) delete process.env.NEXT_PUBLIC_INFURA_IPFS_HOSTNAME
-      else process.env.NEXT_PUBLIC_INFURA_IPFS_HOSTNAME = original
+      if (original === undefined) {
+        Reflect.deleteProperty(process.env, 'NEXT_PUBLIC_INFURA_IPFS_HOSTNAME')
+      } else {
+        process.env.NEXT_PUBLIC_INFURA_IPFS_HOSTNAME = original
+      }
     }
   })
 

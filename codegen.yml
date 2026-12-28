@@ -1,5 +1,5 @@
 overwrite: true
-schema: ${SUBGRAPH_URL}
+schema: ${SUBGRAPH_URL:./schema/juice-subgraph.graphql}
 documents: 'src/graphql/**/*.graphql'
 generates:
   src/generated/graphql.ts:

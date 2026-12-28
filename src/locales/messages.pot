@@ -2801,6 +2801,9 @@ msgstr ""
 msgid "The message that will be shown to supporters after they receive an NFT."
 msgstr ""
 
+msgid "Get ETH on Ethereum with USDC"
+msgstr ""
+
 msgid "Claiming {tokenTextLong} will convert your {tokenTextShort} balance to ERC-20 tokens and mint them to your wallet."
 msgstr ""
 
@@ -3017,6 +3020,9 @@ msgstr ""
 msgid "Connect wallet to transfer ETH"
 msgstr ""
 
+msgid "Swap USDC on Ethereum"
+msgstr ""
+
 msgid "Use for redemptions"
 msgstr ""
 
@@ -3123,6 +3129,9 @@ msgid "<0/> fee"
 msgstr ""
 
 msgid "Advanced options:"
+msgstr ""
+
+msgid "Fund your own wallet on Bitpont, then return to pay this project. Keep ETH for gas on the source network. Bitpont may earn fees."
 msgstr ""
 
 msgid "Payments to this project are paused in this cycle."
@@ -4320,6 +4329,9 @@ msgid "Cycle #1 starts when you create your project. With locked cycles, if you 
 msgstr ""
 
 msgid "Notice from {projectName}"
+msgstr ""
+
+msgid "Bridge USDC from Base to ETH on Ethereum"
 msgstr ""
 
 msgid "Queue on {chainName}"

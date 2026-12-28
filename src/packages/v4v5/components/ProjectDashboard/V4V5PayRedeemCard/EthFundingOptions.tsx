@@ -1,7 +1,7 @@
 import { Trans } from '@lingui/macro'
 
 type Props = {
-  chainId: number
+  chainId: number | undefined
   amount: number
   balance?: { symbol: string; decimals: number; formatted: string }
 }

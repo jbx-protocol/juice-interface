@@ -17,6 +17,7 @@ function options(props: React.ComponentProps<typeof EthFundingOptions>) {
 
 describe('ETH funding options', () => {
   it.each([
+    { chainId: undefined },
     { chainId: 8453 },
     { chainId: 11155111 },
     { amount: 0 },

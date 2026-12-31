@@ -5,6 +5,7 @@ import { useJBChainId, useJBProjectId, useJBRuleset, useJBTokenContext } from 'j
 import { useProjectDispatch, useProjectSelector, useProjectStore } from '../redux/hooks'
 
 import { EthereumLogo } from './EthereumLogo'
+import { EthFundingOptions } from './EthFundingOptions'
 import { FirstCycleCountdownCallout } from './FirstCycleCountdownCallout'
 import { PayRedeemInput } from './PayRedeemInput'
 import { PreventOverspendingPayCard } from './PreventOverspendingPayCard'
@@ -37,10 +38,11 @@ export const PayConfiguration: React.FC<PayConfigurationProps> = ({
   
   const selectedChainId = useProjectSelector(state => state.payRedeem.chainId) ?? defaultChainId
 
-  const { data: selectedChainBalance } = useBalance({
+  const balance = useBalance({
     address: wallet.userAddress as `0x${string}`,
     chainId: selectedChainId,
   })
+  const selectedChainBalance = balance.data
 
   const tokenReceivedAmount = useProjectPaymentTokens()
   const chosenNftRewards = useProjectSelector(
@@ -192,6 +194,18 @@ export const PayConfiguration: React.FC<PayConfigurationProps> = ({
           )}
         </Button>
       </Tooltip>
+      {process.env.NEXT_PUBLIC_ENABLE_BITPONT_FUNDING === 'true' &&
+        walletConnected && wallet.userAddress &&
+        !payDisabled && !payDisabledLoading &&
+        insufficientBalance && balance.isSuccess &&
+        !balance.isFetching && !balance.isPlaceholderData && (
+          <EthFundingOptions
+            key={wallet.userAddress}
+            chainId={selectedChainId}
+            amount={amount}
+            balance={selectedChainBalance}
+          />
+        )}
     </div>
   )
 }

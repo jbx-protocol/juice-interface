@@ -66,6 +66,26 @@ Take the following steps to set up Juicebox's subgraph for local development:
 2. Inquire about mainnet and Sepolia subgraph URLs in the [`#dev` channel](https://discord.com/channels/939317843059679252/939705688563810304).
 3. Copy the URL into the `NEXT_PUBLIC_SUBGRAPH_URL` variable of the `.env` file.
 
+#### Generating legacy subgraph types
+
+`yarn codegen-v1` uses `SUBGRAPH_URL` when configured. If it is unset or empty
+(for example, in a fork pull request), Codegen validates the queries against
+`schema/juice-subgraph.graphql`. This is a build input only. The app still needs
+a runtime endpoint, and the V4/V5 generator still uses Bendystraw.
+
+The initial snapshot comes from the public Apollo introspection data bundled
+with [the legacy interface](https://old.juicebox.money/) on 2026-12-28
+(`7650-25167a2d72718f22.js`). To refresh after a schema change, set
+`SUBGRAPH_URL` to the live legacy endpoint in your local environment, run
+`yarn codegen-v1` successfully, then run this from the repository root:
+
+```sh
+node -e "const { buildClientSchema, lexicographicSortSchema, printSchema } = require('graphql'); const schema = buildClientSchema(require('./graphql.schema.json')); console.log(printSchema(lexicographicSortSchema(schema)))" > schema/juice-subgraph.graphql
+```
+
+Review the schema diff and rerun `yarn codegen-v1` without `SUBGRAPH_URL`
+before committing. Keep local credentials and generated JSON out of Git.
+
 ### Supabase
 
 Juicebox uses [Supabase](https://supabase.com/) to store metadata about the site.

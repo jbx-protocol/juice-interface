@@ -4331,6 +4331,9 @@ msgstr ""
 msgid "Notice from {projectName}"
 msgstr ""
 
+msgid "Bridge Binance-Peg USDC from BNB Smart Chain to ETH on Ethereum"
+msgstr ""
+
 msgid "Bridge USDC from Base to ETH on Ethereum"
 msgstr ""
 

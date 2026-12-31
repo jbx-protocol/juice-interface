@@ -48,6 +48,14 @@ export function EthFundingOptions({ chainId, amount, balance }: Props) {
       >
         <Trans>Bridge USDC from Base to ETH on Ethereum</Trans>
       </a>
+      <a
+        className="block underline"
+        href="https://www.bitpont.com/bridge/evm-56/usdc/ethereum/eth/#bridgeTicket"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <Trans>Bridge Binance-Peg USDC from BNB Smart Chain to ETH on Ethereum</Trans>
+      </a>
     </details>
   )
 }

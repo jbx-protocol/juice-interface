@@ -43,6 +43,7 @@ describe('ETH funding options', () => {
     expect(links.map(link => link.href)).toEqual([
       'https://www.bitpont.com/swap/ethereum/usdc/eth/#swap-workspace',
       'https://www.bitpont.com/bridge/base/usdc/ethereum/eth/#bridgeTicket',
+      'https://www.bitpont.com/bridge/evm-56/usdc/ethereum/eth/#bridgeTicket',
     ])
     links.forEach(link => {
       expect(link.target).toBe('_blank')
@@ -56,6 +57,6 @@ describe('ETH funding options', () => {
     const { container } = render(
       options({ ...shortfall, balance: { ...balance, formatted: '0' } }),
     )
-    expect(container.querySelectorAll('a')).toHaveLength(2)
+    expect(container.querySelectorAll('a')).toHaveLength(3)
   })
 })
